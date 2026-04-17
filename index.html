@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Standup Spark — Question of the Day</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FDFCF9;
+    --surface2: #EFECE4;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1A1814;
+    --text2: #6B6860;
+    --text3: #9E9C97;
+    --accent: #D94F2B;
+    --accent-bg: #FBF0EC;
+    --accent-text: #9E2E10;
+    --green: #2D7A4F;
+    --green-bg: #EBF5F0;
+    --blue: #1E5FA8;
+    --blue-bg: #EBF1FA;
+    --amber: #9A6B0A;
+    --amber-bg: #FDF5E4;
+    --purple: #5C3D9E;
+    --purple-bg: #F0EBFB;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  header {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .day-label {
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 400;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+
+  .card.fading { opacity: 0; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 1.25rem;
+  }
+
+  .badge.hypothetical  { background: var(--amber-bg); color: var(--amber); }
+  .badge.would-you-rather { background: var(--accent-bg); color: var(--accent-text); }
+  .badge.this-or-that  { background: var(--green-bg); color: var(--green); }
+  .badge.random-fact   { background: var(--blue-bg); color: var(--blue); }
+  .badge.creativity    { background: var(--purple-bg); color: var(--purple); }
+  .badge.nostalgia     { background: var(--surface2); color: var(--text2); }
+  .badge.superpower    { background: var(--blue-bg); color: var(--blue); }
+
+  .question {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--text);
+    min-height: 80px;
+  }
+
+  .card-footer {
+    margin-top: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+
+  .btn:hover { background: var(--surface2); color: var(--text); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .btn-primary:hover { background: #C14424; color: #fff; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .copy-toast {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 500;
+    min-height: 18px;
+    align-self: center;
+  }
+
+  .api-key-section {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .api-key-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .api-key-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .api-key-input {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+
+  .api-key-input:focus { border-color: var(--accent); }
+
+  .api-key-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  .api-key-hint a { color: var(--accent); text-decoration: none; }
+  .api-key-hint a:hover { text-decoration: underline; }
+
+  .history-section {
+    margin-top: 1.5rem;
+  }
+
+  .history-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-family: var(--font-display);
+    margin-bottom: 10px;
+  }
+
+  .history-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+
+  .history-q {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .history-d {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-spinner { display: none; }
+  .loading-spinner.visible { display: inline-block; }
+
+  @media (max-width: 420px) {
+    .question { font-size: 18px; }
+    .card { padding: 1.5rem; }
+    header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">Standup Spark</div>
+    <div class="day-label" id="day-label"></div>
+  </header>
+
+  <div class="card" id="card">
+    <div class="badge hypothetical" id="badge">loading</div>
+    <div class="question" id="question">Fetching today's question...</div>
+    <div class="card-footer">
+      <div class="copy-toast" id="copy-toast"></div>
+      <div class="actions">
+        <button class="btn" onclick="copyQuestion()">Copy</button>
+        <button class="btn btn-primary" id="btn-generate" onclick="generateQuestion()">
+          <span class="spinner loading-spinner" id="spinner"></span>New question
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="api-key-section">
+    <label class="api-key-label">Anthropic API key (for AI-generated questions)</label>
+    <div class="api-key-row">
+      <input class="api-key-input" type="password" id="api-key" placeholder="sk-ant-..." oninput="saveKey()" />
+    </div>
+    <div class="api-key-hint">Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Stored only in your browser.</div>
+  </div>
+
+  <div class="history-section" id="history-section"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'standup_spark_v1';
+const KEY_STORAGE = 'standup_spark_apikey';
+
+const CATEGORIES = ['hypothetical','would you rather','this or that','random fact','creativity','nostalgia','superpower'];
+
+const FALLBACK = [
+  {q:"If you could add one useless button to your keyboard, what would it do?", cat:"creativity"},
+  {q:"Would you rather fight one horse-sized duck or 100 duck-sized horses?", cat:"would you rather"},
+  {q:"If your pet could send a passive-aggressive Slack message, what would it say?", cat:"hypothetical"},
+  {q:"Hot dog: sandwich or not a sandwich? Defend your answer.", cat:"this or that"},
+  {q:"What skill did you have at age 10 that you've completely lost?", cat:"nostalgia"},
+  {q:"If your superpower only worked on Mondays, what would you pick?", cat:"superpower"},
+  {q:"If your browser history became a book title, what would it be called?", cat:"hypothetical"},
+  {q:"Would you rather only speak in questions or only in rhymes for a week?", cat:"would you rather"},
+  {q:"Pineapple on pizza: misunderstood genius or culinary crime?", cat:"this or that"},
+  {q:"If your job title had to be replaced by an animal, what's your spirit animal title?", cat:"creativity"},
+  {q:"What's a song you know every word to but can't explain why?", cat:"nostalgia"},
+  {q:"If you had to narrate your own life like a nature documentary, what's today's episode title?", cat:"creativity"},
+  {q:"Would you rather have Wi-Fi everywhere or free coffee everywhere for life?", cat:"would you rather"},
+  {q:"What app would you invent that absolutely no one asked for?", cat:"hypothetical"},
+  {q:"Cereal before milk or milk before cereal — and why are you wrong?", cat:"this or that"},
+];
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(key) {
+  const [y,m,d] = key.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-AU',{weekday:'short',month:'short',day:'numeric'});
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {days:{}}; } catch { return {days:{}}; }
+}
+
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+}
+
+function saveKey() {
+  const k = document.getElementById('api-key').value.trim();
+  try { localStorage.setItem(KEY_STORAGE, k); } catch {}
+}
+
+function getKey() {
+  try { return localStorage.getItem(KEY_STORAGE) || ''; } catch { return ''; }
+}
+
+let state = loadState();
+let current = null;
+
+function slugCat(cat) { return cat.replace(/\s+/g, '-'); }
+
+function renderCurrent(entry) {
+  current = entry;
+  const badge = document.getElementById('badge');
+  badge.textContent = entry.cat;
+  badge.className = 'badge ' + slugCat(entry.cat);
+  document.getElementById('question').textContent = entry.q;
+  document.getElementById('day-label').textContent = formatDate(todayKey());
+  renderHistory();
+}
+
+function renderHistory() {
+  const keys = Object.keys(state.days).sort().reverse().slice(1, 6);
+  const el = document.getElementById('history-section');
+  if (!keys.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="history-title">Recent questions</div>' +
+    keys.map(k => {
+      const e = state.days[k];
+      return `<div class="history-item">
+        <div class="history-q">${e.q}</div>
+        <div class="history-d">${formatDate(k)}</div>
+      </div>`;
+    }).join('');
+}
+
+async function generateQuestion() {
+  const btn = document.getElementById('btn-generate');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = true;
+  spinner.classList.add('visible');
+  document.getElementById('copy-toast').textContent = '';
+
+  const apiKey = getKey();
+  const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+  const prompt = `Generate exactly 1 short, funny, work-appropriate standup icebreaker question for a team. Category: "${cat}". The question should be playful and silly but never offensive, political, or personal. It must be a question under 20 words. Reply ONLY with the question text and nothing else.`;
+
+  if (apiKey && apiKey.startsWith('sk-ant-')) {
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 100,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      const q = data.content?.find(b => b.type === 'text')?.text?.trim();
+      if (q && q.length > 5) {
+        const entry = { q, cat };
+        state.days[todayKey()] = entry;
+        saveState(state);
+        animateCard(() => renderCurrent(entry));
+        btn.disabled = false;
+        spinner.classList.remove('visible');
+        return;
+      }
+    } catch (e) { console.warn('API error, using fallback', e); }
+  }
+
+  const fb = FALLBACK[Math.floor(Math.random() * FALLBACK.length)];
+  state.days[todayKey()] = fb;
+  saveState(state);
+  animateCard(() => renderCurrent(fb));
+  btn.disabled = false;
+  spinner.classList.remove('visible');
+}
+
+function animateCard(fn) {
+  const card = document.getElementById('card');
+  card.classList.add('fading');
+  setTimeout(() => { fn(); card.classList.remove('fading'); }, 200);
+}
+
+function copyQuestion() {
+  if (!current) return;
+  navigator.clipboard.writeText(current.q).then(() => {
+    const t = document.getElementById('copy-toast');
+    t.textContent = 'Copied!';
+    setTimeout(() => t.textContent = '', 2000);
+  }).catch(() => {});
+}
+
+function init() {
+  const saved = getKey();
+  if (saved) document.getElementById('api-key').value = saved;
+
+  const key = todayKey();
+  if (state.days[key]) {
+    renderCurrent(state.days[key]);
+  } else {
+    const fb = FALLBACK[Math.floor(Math.random() * FALLBACK.length)];
+    state.days[key] = fb;
+    saveState(state);
+    renderCurrent(fb);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
